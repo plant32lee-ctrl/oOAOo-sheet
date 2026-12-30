@@ -464,9 +464,12 @@ function embText(id){if(EMBC[id]!==undefined)return EMBC[id];const el=document.g
 async function loadEmb(id){
   if(EMBC[id]!==undefined)return EMBC[id];
   const el=document.getElementById(id);if(el&&el.textContent.trim()){EMBC[id]=el.textContent.trim();return EMBC[id]}
-  const url=new URL('ocr/'+id+'.txt',document.baseURI).href;
-  let r;try{r=await fetch(url,{cache:'force-cache'})}catch(e){throw new Error('OCR 파일 연결 실패 ('+url+') — 인터넷 연결을 확인하세요.')}
-  if(!r.ok)throw new Error('OCR 파일을 불러오지 못했어요 (응답 '+r.status+'). 이 주소를 브라우저에 직접 열어 보세요: '+url);
+  // 파일을 ocr 폴더, 저장소 맨 위(폴더 없이), web/ocr 폴더 중 어디에 올렸든 찾아요
+  const tried=[];let r=null;
+  for(const dir of ['ocr/','','web/ocr/']){
+    const url=new URL(dir+id+'.txt',document.baseURI).href;
+    try{const x=await fetch(url,{cache:'force-cache'});if(x.ok){r=x;break}tried.push(url+' → '+x.status)}catch(e){tried.push(url+' → 연결 실패')}}
+  if(!r)throw new Error('OCR 파일을 찾지 못했어요 ('+id+'.txt). GitHub 저장소에 이 파일이 올라가 있는지 확인하세요. 시도한 주소: '+tried.join(' / '));
   EMBC[id]=(await r.text()).trim();return EMBC[id]}
 function embB64Dec(id){const b=atob(embText(id)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u)}
 async function makeEmbWorkerURL(){
