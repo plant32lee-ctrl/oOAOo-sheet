@@ -464,8 +464,9 @@ function embText(id){if(EMBC[id]!==undefined)return EMBC[id];const el=document.g
 async function loadEmb(id){
   if(EMBC[id]!==undefined)return EMBC[id];
   const el=document.getElementById(id);if(el&&el.textContent.trim()){EMBC[id]=el.textContent.trim();return EMBC[id]}
-  const r=await fetch('ocr/'+id+'.txt',{cache:'force-cache'});
-  if(!r.ok)throw new Error('OCR 파일을 불러오지 못했어요 ('+id+'.txt). ocr 폴더가 함께 올라가 있는지 확인하세요.');
+  const url=new URL('ocr/'+id+'.txt',document.baseURI).href;
+  let r;try{r=await fetch(url,{cache:'force-cache'})}catch(e){throw new Error('OCR 파일 연결 실패 ('+url+') — 인터넷 연결을 확인하세요.')}
+  if(!r.ok)throw new Error('OCR 파일을 불러오지 못했어요 (응답 '+r.status+'). 이 주소를 브라우저에 직접 열어 보세요: '+url);
   EMBC[id]=(await r.text()).trim();return EMBC[id]}
 function embB64Dec(id){const b=atob(embText(id)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u)}
 async function makeEmbWorkerURL(){
