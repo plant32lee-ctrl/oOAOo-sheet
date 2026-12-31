@@ -88,7 +88,7 @@ body.dragmode,body.dragmode *{cursor:grabbing!important;-webkit-user-select:none
 .bfld{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.bfld label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute);flex:1 1 130px}.bfld input,.bfld select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:14px}
 .bpay h3{margin:14px 0 6px;font-size:15px}
 .bfc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;background:rgba(255,255,255,.02)}.bfc summary{font-size:12px;color:var(--mute);cursor:pointer}.bfc pre{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:4px 0 0}.bfck{font-size:13px;display:flex;align-items:center;gap:6px}.bimg{border:1px dashed var(--line);border-radius:10px;padding:10px;margin:8px 0}.bimg img{max-width:100%;border-radius:8px}
-.bptt{width:100%;border-collapse:collapse;font-size:13px}.bptt th,.bptt td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}#bMy{margin:8px 0}</style>
+.bptt{width:100%;border-collapse:collapse;font-size:13px}.bptt th,.bptt td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}#bMy{margin:8px 0}.danger{border:1px dashed var(--no);border-radius:10px;padding:6px 10px;margin-top:14px;gap:8px;align-items:center}.danger>span:first-child{color:var(--no);font-weight:700;font-size:13px}.danger button{border-color:var(--no);color:var(--no)}</style>
 <script src="config.js"></script>
 <script>
 /* 공격대 출석체크 · 구글 시트 저장소 연결 코드
@@ -105,7 +105,7 @@ body.dragmode,body.dragmode *{cursor:grabbing!important;-webkit-user-select:none
   function qs(o){return Object.keys(o).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(o[k])}).join('&')}
   function check(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json().then(function(j){if(j&&j.error)throw new Error(j.error);return j})}
   function aget(o){return fetch(API+'?'+qs(o),{cache:'no-store'}).then(check)}
-  function apost(b){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(check)}
+  function apost(b){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:ownerKey||''},b))}).then(check)}
   function mkDoc(p){var c=cache.get(p),ex=!!(c&&c.data);return{id:idOf(p),exists:ex,data:function(){return ex?JSON.parse(JSON.stringify(c.data)):undefined}}}
   function colSnap(col,changes){
     var ids=Array.from(colIdx.get(col)||[]).filter(function(p){var c=cache.get(p);return c&&c.data}).sort();
@@ -195,15 +195,20 @@ body.dragmode,body.dragmode *{cursor:grabbing!important;-webkit-user-select:none
 <div class='bar' id='who' hidden><span id='whoTxt' style='flex:1;font-size:14px'></span><button id='pwBtn' hidden>🔑 비밀번호</button><button id='acctBtn' hidden>🔐 계정 관리</button><button id='logoutBtn'>로그아웃</button></div>
 <div id='acct' hidden><b>계정 관리 (마스터 전용)</b><div id='acctList' style='margin-top:8px'></div>
 <div class='bar'><input id='aId' placeholder='새 아이디' autocomplete='off' style='flex:1;min-width:110px'><input id='aPw' type='password' placeholder='비밀번호 4자 이상' autocomplete='new-password' style='flex:1;min-width:110px'><select id='aRole' style='background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px'><option value='guest'>게스트 (조회만)</option><option value='admin'>관리자 (등록·수정)</option><option value='master'>마스터</option></select><button id='aAdd'>등록</button></div>
-<div class='hint'>관리자 = 출석·명단·캐릭터 정보·분배 등록/수정 가능 · 게스트 = 접속해서 내용 확인만 가능</div><div class='hint' id='aMsg'></div></div>
+<div class='hint'>관리자 = 출석·명단·캐릭터 정보·분배 등록/수정 가능 · 게스트 = 접속해서 내용 확인만 가능</div><div class='pan' style='margin-top:10px'><b>🙋 출석인원 초기 비밀번호</b>
+<label style='display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px'><input type='checkbox' id='aNoAuto'> 초기 비밀번호 000 자동 가입 끄기 (관리자가 준 개별 코드로만 첫 로그인)</label>
+<div class='bar'><button id='aIssue'>🔑 초기 코드 일괄 발급</button></div>
+<textarea id='aCodes' readonly hidden rows='6' style='width:100%;box-sizing:border-box;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px'></textarea>
+<div class='hint'>000 방식은 편하지만, 다른 사람이 아직 접속 안 한 캐릭터명으로 먼저 로그인할 수 있어요. 안전하게 하려면 코드를 발급해 각자에게 전달하고 위 항목을 켜 두세요. 발급은 아직 비밀번호를 설정하지 않은 인원에게만 해당돼요.</div></div>
+<div class='hint' id='aMsg'></div></div>
 <div id='pwChg' hidden><div class='lbox'><h1 id='pwTitle'>🔑 비밀번호 변경</h1><div class='hint' id='pwHint'></div><input id='pwCur' type='password' placeholder='현재 비밀번호' autocomplete='current-password'><input id='pwNew' type='password' placeholder='새 비밀번호 (4자 이상)' autocomplete='new-password'><input id='pwNew2' type='password' placeholder='새 비밀번호 확인' autocomplete='new-password'><div class='hint' id='pwMsg' style='color:var(--no)'></div><button id='pwSave'>저장</button><button id='pwCancel'>취소</button></div></div>
 <div id='login'><div class='lbox'><h1>⚔️ 공격대 출석체크</h1>
 <div id='lLoad' class='hint'>계정 정보를 불러오는 중…</div>
-<div id='lForm' hidden><input id='lId' placeholder='아이디' autocomplete='username'><input id='lPw' type='password' placeholder='비밀번호' autocomplete='current-password'><button id='lBtn'>로그인</button><div class='hint' style='margin:0'>🙋 출석 인원은 <b>캐릭터명</b>으로 로그인 · 처음 비밀번호는 <b>000</b> (로그인 후 바로 새 비밀번호를 설정해요)</div></div>
+<div id='lForm' hidden><input id='lId' placeholder='아이디' autocomplete='username'><input id='lPw' type='password' placeholder='비밀번호' autocomplete='current-password'><button id='lBtn'>로그인</button><div class='hint' style='margin:0'>🙋 출석 인원은 <b>캐릭터명</b>으로 로그인 · 처음 비밀번호는 <b>000</b> (관리자가 개별 코드를 줬다면 그 코드) · 로그인 후 바로 새 비밀번호를 설정해요</div></div>
 <div id='setup' hidden><div class='hint' id='sTitle'>마스터 계정 등록 (링크 소유자 전용)</div><input id='sId' placeholder='마스터 아이디' autocomplete='username'><input id='sPw' type='password' placeholder='비밀번호 (4자 이상)' autocomplete='new-password'><input id='sPw2' type='password' placeholder='비밀번호 확인' autocomplete='new-password'><button id='sBtn'>마스터 등록</button><button id='sCancel' hidden>취소</button></div>
 <div id='lNo' class='hint' hidden>마스터 계정이 아직 없어요. 링크 소유자가 먼저 등록해야 해요.</div>
 <div id='lMsg' class='hint' style='color:var(--no)'></div>
-<button id='gBtn' hidden>게스트로 입장 (출석 체크만)</button><button id='recBtn' hidden>마스터 재설정 (소유자)</button></div></div>
+<button id='gBtn' hidden>게스트로 입장 (조회만)</button><button id='recBtn' hidden>마스터 재설정 (소유자)</button></div></div>
 <div class='bar tabs' id='nav'><button id='navAtt' class='on'>✅ 출석체크</button><button id='navInfo'>📝 캐릭터 정보</button><button id='navDist'>💰 분배 계산</button><button id='navBid'>🏷 아이템 입찰</button></div>
 <div id='pgAtt'>
 <div class="bar"><input type="date" id="date"><span class="dow" id="dow"></span><input id="q" placeholder="아이디 검색" enterkeyhint="go" autocomplete="off" style="flex:1;min-width:120px"><button id="qGo">체크</button></div>
@@ -218,12 +223,11 @@ body.dragmode,body.dragmode *{cursor:grabbing!important;-webkit-user-select:none
 <div class="sum" id="sum"></div>
 <div class="grid" id="grid"></div>
 <div class="bar">
-  <button id="allNo" hidden>이 항목 초기화</button>
-  <button id="delDay" hidden>🗑 이 날짜 삭제</button>
   <button id="csvBtn" hidden>⬇ CSV 저장</button>
   <button id="editBtn" hidden>명단 편집</button>
   <button id="aliasModeBtn" hidden>🧠 학습 수정</button>
 </div>
+<div class="bar danger" id="dangerBar" hidden><span>⚠ 위험 작업</span><button id="allNo" hidden>이 항목 초기화</button><button id="delDay" hidden>🗑 이 날짜 삭제</button><span class="hint" style="margin:0">실행 후 12초 안에 [되돌리기]를 누를 수 있어요</span></div>
 <div class="bar" id="addBar" style="display:none">
   <input id="newName" placeholder="새 아이디 (최대 50명)" style="flex:1;min-width:140px">
   <button id="addBtn">추가</button>
@@ -266,12 +270,12 @@ body.dragmode,body.dragmode *{cursor:grabbing!important;-webkit-user-select:none
 </div>
 <div id='pgDist' hidden>
 <div class='hint' id='dNote'>🔒 분배 설정은 관리자만 수정할 수 있어요. 결과는 누구나 볼 수 있어요.</div>
-<div class='pan'><h3>① 총 분배 금액</h3><div class='bar'><input id='dTotal' inputmode='numeric' placeholder='총 금액' style='flex:2;min-width:120px'><input id='dUnit' placeholder='단위 (예: 다이아)' style='flex:1;min-width:90px'></div></div>
+<div class='pan'><h3>① 총 분배 금액</h3><div class='bar'><input id='dTotal' inputmode='numeric' placeholder='총 금액' style='flex:2;min-width:120px'><input id='dUnit' placeholder='단위 (예: 다이아)' style='flex:1;min-width:90px'></div><div class='bar'><select id='dRem' style='background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:40px'><option value='drop'>소수점 자투리: 버림 (기본)</option><option value='frac'>소수점 자투리: 큰 순서대로 1씩 추가 지급</option></select></div><div class='hint'>개인별 지급액은 소수점을 버려요. '추가 지급'을 고르면 버려진 소수점의 합계(정수 부분)를 소수점이 큰 사람부터 1씩 나눠 줘요 (총액을 넘지 않아요).</div></div>
 <div class='pan'><h3>② 분배 몫 (전체 금액 대비 %)</h3>
 <div class='trow' style='grid-template-columns:1fr 90px'><div style='align-self:center'>출석 인원 분배 (출석률 계수 적용)</div><input id='dPb' inputmode='decimal' placeholder='%'></div>
 <div class='trow' style='grid-template-columns:1fr 90px'><input id='dCname' placeholder='추가 항목 이름'><input id='dPc' inputmode='decimal' placeholder='%'></div>
 <div class='hint'><span id='dSum'></span></div>
-<div class='hint'>출석 분배는 총 금액 × 위 %를 출석 인원에게 나눠 줘요. 출석률 100% = ×1, 90%대 = ×0.9, 80%대 = ×0.8 … 10%대 = ×0.1 (10% 미만은 0). 전체 계수 합으로 나눈 기준 금액(계수 1.0)에 각자의 계수를 곱하므로, 출석 인원 지급 합계가 위 %에 맞춰져요. 남는 몫은 전투력 구간 지급에 쓰세요.</div></div>
+<div class='hint'>출석 분배는 총 금액 × 위 %를 출석 인원에게 나눠 줘요. 출석률 100% = ×1, 90%대 = ×0.9, 80%대 = ×0.8 … 10%대 = ×0.1 (10% 미만은 0 · 경계는 소수점 버림: 89.9% → 80%대 ×0.8 · 출석률을 비운 인원도 계수 0). 전체 계수 합으로 나눈 기준 금액(계수 1.0)에 각자의 계수를 곱하므로, 출석 인원 지급 합계가 위 %에 맞춰져요. 남는 몫은 전투력 구간 지급에 쓰세요.</div></div>
 <div class='pan'><h3>③ 전투력 구간별 분배 다이아</h3><select id='dPwMode' style='background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:40px'><option value='tier'>구간 금액을 구간 인원이 균등 분배</option><option value='each'>구간 금액 = 1인당 금액</option></select><div class='hint' style='margin-top:6px'>구간 = 입력한 값 이상이고 더 높은 구간의 값 미만입니다. 구간별 분배 다이아를 직접 입력하세요.</div><div id='dPw'></div><div class='hint' id='dPwSum'></div><button id='dPwAdd'>＋ 구간 추가</button></div>
 <div class='pan'><h3>④ 출석률 계산 기간</h3><div class='bar'><input type='date' id='dFrom' style='flex:1;min-width:130px'><span>~</span><input type='date' id='dTo' style='flex:1;min-width:130px'></div><div class='hint'>출석률을 계산할 기간 (비우면 전체 기간)</div><div class='hint' id='dAtSum'></div></div>
 <div class='pan'><h3>⑤ <span id='dCLbl'>추가 항목</span> 분배 방식</h3><select id='dCmode' style='background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:40px'><option value='equal'>전원 균등</option><option value='weight'>개별 가중치 지정</option></select><div id='dCw' hidden style='margin-top:8px'></div></div>
@@ -430,7 +434,15 @@ document.querySelectorAll('#aPre button').forEach(b=>b.onclick=()=>{const p=b.da
 ['aFrom','aTo'].forEach(i=>{$(i).onchange=()=>setRange($('aFrom').value,$('aTo').value,'')});
 $('aSess').onchange=anaRender;
 $('date').onchange=()=>{$('log').style.display='none';render()};$('q').oninput=render;
-$('allNo').onclick=()=>{if(confirm(`${$('date').value} ${cur} 출석 기록을 초기화할까요?`)){delete dayRec()[cur];save();render()}};
+function toastUndo(msg,fn){let t=$('toastU');
+  if(!t){t=document.createElement('div');t.id='toastU';t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:80;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.4);gap:12px;align-items:center;max-width:92vw;display:none';document.body.appendChild(t)}
+  t.innerHTML='';const s=document.createElement('span'),b=document.createElement('button');s.textContent=msg;b.textContent='↩ 되돌리기';t.appendChild(s);t.appendChild(b);t.style.display='flex';
+  clearTimeout(t._h);t._h=setTimeout(()=>{t.style.display='none'},12000);b.onclick=()=>{t.style.display='none';clearTimeout(t._h);fn()}}
+$('allNo').onclick=()=>{const d=$('date').value,item=cur,r=dayRec()[item]||{},n=Object.values(r).filter(v=>v==='ok').length;
+  if(!n){alert('초기화할 출석 기록이 없어요.');return}
+  if(!confirm('⚠ 출석 기록 초기화\n\n날짜: '+d+'\n항목: '+item+'\n출석 '+n+'명의 기록이 지워져요 (모든 사람 화면에서 사라져요)\n\n초기화할까요?'))return;
+  const bak=clone(r);delete dayRec()[item];save();render();
+  toastUndo(d+' '+item+' 출석 '+n+'명 초기화됨',()=>{(att[d]=att[d]||{})[item]=bak;save();render()})};
 $('editBtn').onclick=()=>{editing=!editing;$('addBar').style.display=editing?'flex':'none';$('editBtn').textContent=editing?'편집 완료':'명단 편집';render()};
 $('aliasModeBtn').onclick=aliasModeStart;
 function addName(n){if(!isAdmin){alert('관리자만 명단을 수정할 수 있어요.');return false}n=n.trim();if(!n)return false;if(roster.length>=MAX){alert('명단은 최대 '+MAX+'명입니다.');return false}
@@ -986,7 +998,7 @@ const L=m=>{$('lMsg').textContent=m||''};
 async function createAcct(id,pw,r){id=id.trim();if(!id||pw.length<4)return '아이디와 4자 이상 비밀번호를 입력하세요';
   const k=docId(id);if(accounts.some(x=>x.k===k))return '이미 있는 아이디입니다';
   const salt=rnd(),hash=await hashPw(pw,salt);
-  try{await acctSet(k,{id,role:r,salt,hash,created:Date.now()})}catch(e){return db?'저장 실패: 링크 소유자(편집 권한)로 열어야 등록할 수 있어요':'이 브라우저에 저장할 수 없어요 (저장 공간 차단/가득 참)'}
+  try{await acctSet(k,{id,role:r,salt,hash,created:Date.now()})}catch(e){return db?(/소유자/.test(String(e&&e.message))?String(e.message):'저장 실패: 링크 소유자(편집 권한)로 열어야 등록할 수 있어요'):'이 브라우저에 저장할 수 없어요 (저장 공간 차단/가득 참)'}
   return {k,id,role:r,hash}}
 const roleLbl=r=>r==='master'?'👑 마스터':r==='admin'?'🛡 관리자':r==='member'?'🙋 출석인원':'👤 게스트';
 function setRole(a){me=a?{k:a.k,id:a.id,hash:a.hash,role:a.role}:null;role=a?a.role:'guest';isAdmin=role==='master'||role==='admin';isMember=role==='member';entered=true;
@@ -1002,12 +1014,26 @@ function showLogin(){if(entered)return;const hasM=accounts.some(a=>a.role==='mas
   $('lNo').hidden=!(accReady&&!hasM&&!isOwner);$('recBtn').hidden=!(accReady&&hasM&&isOwner&&!recover);
   $('sCancel').hidden=!(sh&&hasM);$('sTitle').textContent=hasM?'마스터 재설정 (기존 마스터 계정은 삭제됩니다)':(db?'마스터 계정 등록 (링크 소유자 전용)':'마스터 계정 등록 (처음 한 번 · 이 기기에 저장)');
   $('sBtn').textContent=hasM?'새 마스터로 재설정':'마스터 등록'}
-function renderAcct(){const el=$('acctList');el.innerHTML='';
+function renderAcct(){const el=$('acctList');el.innerHTML='';try{$('aNoAuto').checked=!!bidCfg.noAuto}catch(e){}
   [...accounts].sort((a,b)=>({master:0,admin:1,member:2,guest:3}[a.role]??4)-({master:0,admin:1,member:2,guest:3}[b.role]??4)).forEach(a=>{const d=document.createElement('div');d.className='bar';d.innerHTML='<span style="flex:1"></span><button>삭제</button>';
     d.firstChild.textContent=roleLbl(a.role)+' '+a.id;const b=d.querySelector('button');
     if(a.role==='member'){const rb=document.createElement('button');rb.textContent='🔑 초기화(000)';rb.onclick=async()=>{if(!confirm(a.id+' 의 비밀번호를 000으로 초기화할까요?\n다음 로그인 때 새 비밀번호를 다시 설정해요.'))return;const salt=rnd(),hash=await hashPw(MEM_PW,salt);try{await acctSet(a.k,{id:a.id,role:a.role,salt,hash,created:a.created||Date.now(),init:true})}catch(e){$('aMsg').textContent='초기화 실패: 편집 권한이 필요합니다'}};d.insertBefore(rb,b)}
     if((me&&a.k===me.k)||(a.role==='master'&&accounts.filter(x=>x.role==='master').length<2))b.hidden=true;
     b.onclick=async()=>{if(confirm(a.id+' 계정을 삭제할까요?'))try{await acctDel(a.k)}catch(e){$('aMsg').textContent='삭제 실패: 편집 권한이 필요합니다'}};el.appendChild(d)})}
+async function issueCodes(){
+  if(role!=='master'){$('aMsg').textContent='마스터만 발급할 수 있어요';return}
+  const todo=roster.filter(n=>{const a=accounts.find(x=>x.k===docId(n));return !a||a.init}),skip=roster.length-todo.length;
+  if(!todo.length){$('aMsg').textContent='모든 출석인원이 이미 비밀번호를 설정했어요.';return}
+  if(!confirm(todo.length+'명의 초기 코드를 새로 발급할까요?\n(이미 비밀번호를 설정한 '+skip+'명은 건드리지 않아요. 이전에 받은 코드는 무효가 돼요)'))return;
+  $('aMsg').textContent='발급 중…';const lines=[];
+  try{await Promise.all(todo.map(async n=>{const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,'0'),salt=rnd(),hash=await hashPw(code,salt);
+    await acctSet(docId(n),{id:n,role:'member',salt,hash,init:true,created:Date.now()});lines.push([n,code])}))}
+  catch(e){$('aMsg').textContent='발급 실패: '+(e&&e.message?e.message:'편집 권한이 필요합니다');return}
+  lines.sort((a,b)=>roster.indexOf(a[0])-roster.indexOf(b[0]));
+  const ta=$('aCodes');ta.hidden=false;ta.value=lines.map(x=>x[0]+'\t'+x[1]).join('\n');ta.focus();ta.select();
+  $('aMsg').textContent=lines.length+'명 발급 완료 — 아래 목록을 복사해 각자에게 개별로 전달하세요. (이 화면을 닫으면 코드를 다시 볼 수 없어요)'}
+$('aIssue').onclick=issueCodes;
+$('aNoAuto').onchange=()=>{bidCfg.noAuto=$('aNoAuto').checked;bidSaveCfg()};
 function onAccounts(list){accounts=list;accReady=true;
   if(!entered&&me){const a=accounts.find(x=>x.k===me.k&&x.hash===me.hash);if(a)setRole(a);else{me=null;try{localStorage.removeItem('raid_login')}catch(e){}}}
   else if(entered&&me){const a=accounts.find(x=>x.k===me.k);if(!a||a.hash!==me.hash){logout();return}if(a.role!==role)setRole(a)}
@@ -1026,7 +1052,7 @@ async function doLogin(){
   if(Date.now()<lockUntil){L('시도가 너무 많아요. 30초 뒤에 다시 해 주세요');return}
   const id=$('lId').value,pw=$('lPw').value;if(!id.trim()||!pw){L('아이디와 비밀번호를 입력하세요');return}
   try{const rn=roster.find(r=>norm(r)===norm(id)),key=docId(rn||id);let a=accounts.find(x=>x.k===key);
-    if(!a&&rn&&pw===MEM_PW){const salt=rnd(),hash=await hashPw(pw,salt),na={id:rn,role:'member',salt,hash,init:true,created:Date.now()};
+    if(!a&&rn&&pw===MEM_PW&&!bidCfg.noAuto){const salt=rnd(),hash=await hashPw(pw,salt),na={id:rn,role:'member',salt,hash,init:true,created:Date.now()};
       try{await acctSet(key,na)}catch(e){L('계정을 만들 수 없어요: 편집 권한이 필요합니다');return}a={k:key,...na}}
     if(!a||a.hash!==await hashPw(pw,a.salt)){if(++fails>=5){lockUntil=Date.now()+30000;fails=0}L('아이디 또는 비밀번호가 틀립니다');return}
     fails=0;L('');$('lPw').value='';remember(a);setRole(a);if(a.role==='member')try{showPg('bid')}catch(e){}}catch(e){L('로그인 오류: '+e.message)}}
@@ -1047,7 +1073,7 @@ async function pwSave(){
     if(n1!==n2){M('새 비밀번호 확인이 일치하지 않아요');return}
     if(n1===MEM_PW){M('초기 비밀번호와 다른 비밀번호를 사용하세요');return}
     const salt=rnd(),hash=await hashPw(n1,salt),old=me.hash;me.hash=hash;
-    try{await acctSet(a.k,{id:a.id,role:a.role,salt,hash,created:a.created||Date.now(),init:false})}catch(e){me.hash=old;M('저장 실패: 편집 권한이 필요합니다');return}
+    try{await acctSet(a.k,{id:a.id,role:a.role,salt,hash,created:a.created||Date.now(),init:false})}catch(e){me.hash=old;M('저장 실패: '+(/소유자/.test(String(e&&e.message))?e.message:'편집 권한이 필요합니다'));return}
     remember(me);$('pwChg').hidden=true;
   }catch(e){M('오류: '+e.message)}}
 $('pwBtn').onclick=()=>showPwChg(false);$('pwSave').onclick=pwSave;$('pwCancel').onclick=()=>{$('pwChg').hidden=true};
@@ -1069,10 +1095,10 @@ const fmt=n=>(n===''||n==null)?'':Number(n).toLocaleString('ko-KR');
 function startProfiles(){db.collection('profiles').onSnapshot(q=>{
   q.docChanges().forEach(c=>{if(c.type==='removed'){const n=profName[c.doc.id];if(n!==undefined){delete prof[n];delete profName[c.doc.id]}}});
   q.docs.forEach(s=>{if(!s.exists)return;const d=s.data();if(!d||d.name==null)return;profName[s.id]=d.name;
-    if(!profTimers[d.name])prof[d.name]={lv:digits(d.lv),pw:digits(d.pw),cls:d.cls||'',cs:digits(d.cs)}});
+    if(!profTimers[d.name])prof[d.name]={lv:digits(d.lv),pw:digits(d.pw),cls:d.cls||'',cs:digits(d.cs),jd:d.jd||''}});
   if(!$('pgInfo').hidden)renderInfo()},()=>{})}
 function saveProf(n){clearTimeout(profTimers[n]);profTimers[n]=setTimeout(()=>{delete profTimers[n];if(!db)return;
-  const p=prof[n]||{},k=docId(n),d={name:n,lv:p.lv||'',pw:p.pw||'',cls:p.cls||'',cs:p.cs||''};profName[k]=n;enqueue(()=>db.doc('profiles/'+k).set(d))},600)}
+  const p=prof[n]||{},k=docId(n),d={name:n,lv:p.lv||'',pw:p.pw||'',cls:p.cls||'',cs:p.cs||'',jd:p.jd||''};profName[k]=n;enqueue(()=>db.doc('profiles/'+k).set(d))},600)}
 function infoSum(){const A=roster.map(n=>prof[n]||{});const filled=A.filter(p=>p.lv||p.pw||p.cls).length;
   const lvs=A.map(p=>+p.lv).filter(x=>x>0),pws=A.map(p=>+p.pw).filter(x=>x>0);
   $('infoSum').innerHTML='<div class="chip">입력<b>'+filled+'</b>/'+roster.length+'</div><div class="chip">평균 레벨<b>'+(lvs.length?Math.round(lvs.reduce((a,b)=>a+b,0)/lvs.length):'-')+'</b></div><div class="chip">전투력 합계<b>'+fmt(pws.reduce((a,b)=>a+b,0))+'</b></div><div class="chip">환산 점수 합계<b>'+fmt(Object.values(convMap()).reduce((a,x)=>a+x.val,0))+'</b></div>';
@@ -1081,7 +1107,7 @@ function renderInfo(force){
   if(!force&&$('pgInfo').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   const box=$('infoList'),q=norm(infoQ),P=n=>prof[n]||{},CV=convMap();
   const pd=Number(bidCfg.pd)||0,ic=$('iCfg');
-  ic.innerHTML=`${isMember?'<div class="hint" style="margin:0 0 6px">🙋 <b>내 캐릭터</b>(파란 테두리)의 레벨·전투력·클래스를 직접 수정할 수 있어요. 수정한 전투력은 환산 점수에 반영돼요.</div>':''}<div style="line-height:2.1">💎 <b>전투력 환산 점수</b> = 전투력 × 참석률 ÷ ${isAdmin?`<input class="ain" type="number" min="1" data-icfg="pd" value="${pd}" style="width:64px;padding:4px 6px">`:`<b>${pd}</b>`} <span class="hint" style="display:inline;margin:0">(소수점 내림)</span></div><div style="line-height:2.1">참석률 기간 ${isAdmin?`<input class="ain" type="date" data-icfg="rf" value="${esc(bidCfg.rf||'')}" style="padding:4px 6px"> ~ <input class="ain" type="date" data-icfg="rt" value="${esc(bidCfg.rt||'')}" style="padding:4px 6px">`:`<b>${(bidCfg.rf||bidCfg.rt)?(bidCfg.rf||'처음')+' ~ '+(bidCfg.rt||'끝'):'전체'}</b>`} <span class="hint" style="display:inline;margin:0">(비우면 기록된 전체 기간)</span></div><div class="hint" style="margin:4px 0 0">여기서 정해진 환산 점수가 입찰 시트의 "② 환산 점수"로 그대로 반영돼요. 사람별 칸에 직접 입력하면 자동 계산 대신 그 점수가 쓰여요(비우면 자동).</div>`;
+  ic.innerHTML=`${isMember?'<div class="hint" style="margin:0 0 6px">🙋 <b>내 캐릭터</b>(파란 테두리)의 레벨·전투력·클래스를 직접 수정할 수 있어요. 수정한 전투력은 환산 점수에 반영돼요.</div>':''}<div style="line-height:2.1">💎 <b>전투력 환산 점수</b> = 전투력 × 참석률 ÷ ${isAdmin?`<input class="ain" type="number" min="1" data-icfg="pd" value="${pd}" style="width:64px;padding:4px 6px">`:`<b>${pd}</b>`} <span class="hint" style="display:inline;margin:0">(소수점 내림)</span></div><div style="line-height:2.1">참석률 기간 ${isAdmin?`<input class="ain" type="date" data-icfg="rf" value="${esc(bidCfg.rf||'')}" style="padding:4px 6px"> ~ <input class="ain" type="date" data-icfg="rt" value="${esc(bidCfg.rt||'')}" style="padding:4px 6px">`:`<b>${(bidCfg.rf||bidCfg.rt)?(bidCfg.rf||'처음')+' ~ '+(bidCfg.rt||'끝'):'전체'}</b>`} <span class="hint" style="display:inline;margin:0">(비우면 기록된 전체 기간)</span></div><div class="hint" style="margin:4px 0 0">여기서 정해진 환산 점수가 입찰 시트의 "② 환산 점수"로 그대로 반영돼요. 사람별 칸에 직접 입력하면 자동 계산 대신 그 점수가 쓰여요(비우면 자동). 중도 합류한 사람은 [합류일]을 넣으면 그 날짜 이후 출석 항목만으로 참석률을 계산해요 (분배 계산·입찰 점수에 적용).</div>`;
   let names=roster.filter(n=>!q||norm(n).includes(q));
   if(sortMode==='pw')names.sort((a,b)=>(+P(b).pw||0)-(+P(a).pw||0));
   else if(sortMode==='lv')names.sort((a,b)=>(+P(b).lv||0)-(+P(a).lv||0));
@@ -1099,7 +1125,10 @@ function renderInfo(force){
     const tx=document.createElement('span');tx.className='hint';tx.style.cssText='margin:0;display:inline';
     const upd=()=>{const c2=convMap()[n];ci.placeholder='자동 '+fmt(c2.auto);tx.textContent=(c2.cs==null?'자동 계산 ':'직접 지정 (자동값 '+fmt(c2.auto)+') · 계산: ')+'전투력 '+(c2.pw?fmt(c2.pw):'-')+' × 참석률 '+c2.rate.toFixed(1)+'% ÷ '+(Number(bidCfg.pd)||0)};
     ci.oninput=()=>{const o=prof[n]||(prof[n]={lv:'',pw:'',cls:''});o.cs=digits(ci.value);ci.value=o.cs;saveProf(n);upd();infoSum()};
-    cv.appendChild(lab);cv.appendChild(ci);cv.appendChild(tx);upd();d.appendChild(cv);box.appendChild(d)});
+    const jl=document.createElement('span');jl.className='hint';jl.style.cssText='margin:0 0 0 8px;display:inline';jl.textContent='합류일(선택)';
+    const ji=document.createElement('input');ji.type='date';ji.style.maxWidth='150px';ji.disabled=!isAdmin;ji.value=(prof[n]&&prof[n].jd)||'';
+    ji.onchange=()=>{const o=prof[n]||(prof[n]={lv:'',pw:'',cls:''});o.jd=ji.value;saveProf(n);upd();infoSum()};
+    cv.appendChild(lab);cv.appendChild(ci);cv.appendChild(tx);cv.appendChild(jl);cv.appendChild(ji);upd();d.appendChild(cv);box.appendChild(d)});
   infoSum()}
 $('iCfg').addEventListener('change',e=>{if(!isAdmin)return;const t=e.target,k=t.dataset&&t.dataset.icfg;if(!k)return;
   if(k==='pd')bidCfg.pd=Math.max(1,Number(t.value)||10);else bidCfg[k]=t.value;bidSaveCfg();renderInfo(true);if(!$('pgBid').hidden)renderBid(true)});
@@ -1185,20 +1214,36 @@ async function readProfiles(files){if(!isAdmin)return;
     ].join('\n'),{images:blobs,modelTier:'default'});
     }else{const o=await ocrProfileRows(files,log);rows=o.rows;dbg=o.dbg}
     if(!Array.isArray(rows))throw new Error('인식 결과 형식 오류');
-    const done=[],unk=[];
+    const changes=[],unk=[];
     rows.forEach(r=>{const nm=String((r&&r.name)||'').trim();if(!nm)return;
-      const lv=digits(r.level),pw=digits(r.power),cls=r.class==null?'':String(r.class).trim();
-      const m=match(nm);
+      const lv=digits(r.level),pw=digits(r.power),cls=r.class==null?'':String(r.class).trim(),m=match(nm);
       if(!m){unk.push({nm,lv,pw,cls});return}
-      const o=prof[m.r]||(prof[m.r]={lv:'',pw:'',cls:''});
-      if(lv)o.lv=lv;if(pw)o.pw=pw;if(cls)o.cls=cls;saveProf(m.r);
-      done.push(m.r+' · Lv.'+(o.lv||'-')+' · '+(o.pw?fmt(o.pw):'-')+' · '+(o.cls||'-')+(m.fuzzy?' (유사: '+nm+')':''))});
-    renderInfo(true);
-    log.innerHTML='';const h=document.createElement('b');h.textContent=done.length+'명 반영';log.appendChild(h);log.appendChild(document.createElement('br'));
-    done.forEach(x=>log.appendChild(mkTag('t-ok',x)));
+      const o0=prof[m.r]||{},ov={lv:o0.lv||'',pw:o0.pw||'',cls:o0.cls||''},nv={lv:lv||ov.lv,pw:pw||ov.pw,cls:cls||ov.cls};
+      if(nv.lv===ov.lv&&nv.pw===ov.pw&&nv.cls===ov.cls)return;
+      const x=+ov.pw,y=+nv.pw;let warn='';
+      if(x>0&&y>0&&(y/x>2||y/x<0.5))warn='전투력이 크게 달라졌어요';else if(ov.lv&&nv.lv&&+nv.lv<+ov.lv)warn='레벨이 낮아졌어요';
+      changes.push({n:m.r,ov,nv,warn,fz:m.fuzzy?nm:'',on:!warn})});
+    log.innerHTML='';
+    const head=document.createElement('b');head.textContent=changes.length?'변경 '+changes.length+'건 — 저장 전에 확인하세요 (⚠ 표시는 기본으로 체크 해제)':'바뀐 값이 없어요';log.appendChild(head);
+    if(changes.length){
+      const tb=document.createElement('table');tb.className='dt';tb.style.cssText='width:100%;margin-top:6px';
+      tb.innerHTML='<tr><th></th><th>아이디</th><th>레벨</th><th>전투력</th><th>클래스</th></tr>';
+      const cell=(o,n,k)=>{const td=document.createElement('td');td.textContent=(o||'-')===(n||'-')?(k==='pw'&&n?fmt(n):(n||'-')):(k==='pw'?(o?fmt(o):'-')+' → '+(n?fmt(n):'-'):(o||'-')+' → '+(n||'-'));if((o||'')!==(n||''))td.style.fontWeight='700';return td};
+      var ap=document.createElement('button');
+      changes.forEach(c=>{const tr=document.createElement('tr'),t0=document.createElement('td'),ck=document.createElement('input');ck.type='checkbox';ck.checked=c.on;ck.onchange=()=>{c.on=ck.checked;ap.textContent='✅ 선택한 '+changes.filter(q=>q.on).length+'건 적용'};t0.appendChild(ck);tr.appendChild(t0);
+        const t1=document.createElement('td');t1.textContent=c.n+(c.fz?' (유사: '+c.fz+')':'')+(c.warn?'  ⚠ '+c.warn:'');if(c.warn)t1.style.color='var(--no)';tr.appendChild(t1);
+        tr.appendChild(cell(c.ov.lv,c.nv.lv,'lv'));tr.appendChild(cell(c.ov.pw,c.nv.pw,'pw'));tr.appendChild(cell(c.ov.cls,c.nv.cls,'cls'));tb.appendChild(tr)});
+      const w=document.createElement('div');w.style.overflowX='auto';w.appendChild(tb);log.appendChild(w);
+      const bar=document.createElement('div');bar.className='bar';bar.style.marginTop='8px';
+      ap.textContent='✅ 선택한 '+changes.filter(q=>q.on).length+'건 적용';
+      const cn=document.createElement('button');cn.textContent='취소 (저장 안 함)';
+      ap.onclick=()=>{const sel=changes.filter(q=>q.on);sel.forEach(c=>{const o=prof[c.n]||(prof[c.n]={lv:'',pw:'',cls:''});o.lv=c.nv.lv;o.pw=c.nv.pw;o.cls=c.nv.cls;saveProf(c.n)});renderInfo(true);log.innerHTML='';const bb=document.createElement('b');bb.textContent=sel.length+'명 반영 완료';log.appendChild(bb)};
+      cn.onclick=()=>{log.innerHTML='';const bb=document.createElement('b');bb.textContent='취소했어요. 저장된 값은 바뀌지 않았어요.';log.appendChild(bb)};
+      bar.appendChild(ap);bar.appendChild(cn);log.appendChild(bar)}
     if(unk.length){const hint=document.createElement('div');hint.className='hint';hint.textContent='명단에 없는 아이디 (누르면 명단에 추가하고 입력 · 관리자만 가능)';log.appendChild(hint);
       unk.forEach(u=>{const t=mkTag('t-new','＋ '+u.nm);t.onclick=()=>{if(addName(u.nm)){const rn=roster.find(x=>norm(x)===norm(u.nm));prof[rn]={lv:u.lv,pw:u.pw,cls:u.cls};saveProf(rn);renderInfo(true);t.className='tag t-ok';t.textContent=u.nm+' 추가됨'}};log.appendChild(t)})}
-    const h2=document.createElement('div');h2.className='hint';h2.textContent='인식 결과는 틀릴 수 있으니 확인하고, 필요하면 직접 고쳐 주세요.';log.appendChild(h2);
+    const h2=document.createElement('div');h2.className='hint';h2.textContent='인식 결과는 틀릴 수 있어요. 숫자(0/O, 1/l, 쉼표)를 확인한 뒤 적용하세요.';log.appendChild(h2);
+
     if(dbg){const det=document.createElement('details'),sm=document.createElement('summary');sm.textContent='OCR 원문 보기 (줄별 인식 결과)';det.appendChild(sm);
       const pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;font-size:12px;margin:6px 0 0';pre.textContent=dbg.join('\n')||'(인식된 글자가 없어요)';det.appendChild(pre);log.appendChild(det)}
   }catch(e){log.textContent='⚠ '+(ERR[e.code]||e.message||'인식에 실패했습니다.')}
@@ -1226,7 +1271,7 @@ function tierRows(el,arr,ph,f3,ph3){el.innerHTML='';arr.forEach((t,i)=>{const r=
   const b=document.createElement('button');b.textContent='✕';b.onclick=()=>{arr.splice(i,1);saveDist();buildDistForm()};r.appendChild(b);el.appendChild(r)})}
 function buildDistForm(){migDist();
   const set=(id,v)=>{$(id).value=v==null?'':v};
-  set('dTotal',fmt(digits(dist.total)));set('dUnit',dist.unit);set('dPb',dist.pb);set('dPc',dist.pc);set('dCname',dist.cname);set('dCmode',dist.cmode);set('dPwMode',dist.pwmode);set('dFrom',dist.from);set('dTo',dist.to);
+  set('dTotal',fmt(digits(dist.total)));set('dUnit',dist.unit);set('dRem',dist.rem||'drop');set('dPb',dist.pb);set('dPc',dist.pc);set('dCname',dist.cname);set('dCmode',dist.cmode);set('dPwMode',dist.pwmode);set('dFrom',dist.from);set('dTo',dist.to);
   tierRows($('dPw'),dist.pw,'이상 (전투력)','amt',dist.pwmode==='each'?'1인당 다이아':'구간 분배 다이아');
   const cw=$('dCw');cw.innerHTML='';cw.hidden=dist.cmode!=='weight';
   if(dist.cmode==='weight')roster.forEach(n=>{let e=dist.cw.find(x=>x.n===n);if(!e){e={n,w:'1'};dist.cw.push(e)}
@@ -1247,17 +1292,25 @@ function calcDist(){migDist();renderDx();
   if(!total){R.textContent='총 분배 금액을 입력하세요.';return}
   const cols=[];Object.keys(att).sort().forEach(d=>{if((dist.from&&d<dist.from)||(dist.to&&d>dist.to))return;sessionsFor(d).forEach(s=>{if(att[d]&&att[d][s]&&Object.keys(att[d][s]).length)cols.push([d,s])})});
   const ex=dist.ex,xs=dist.extra,list=roster.filter(n=>!ex.includes(n)).concat(xs.map(e=>e.n));const rate={},pw={},coef={};let csum=0;
-  list.forEach(n=>{const e=xs.find(x=>x.n===n);if(e){const r=parseFloat(e.rate);rate[n]=isNaN(r)?null:r;const v=parseFloat(digits(e.pw));pw[n]=v>0?v:null}else{rate[n]=cols.length?cols.filter(([d,s])=>att[d][s][n]==='ok').length/cols.length*100:null;const v=+((prof[n]||{}).pw);pw[n]=v>0?v:null}coef[n]=rateCoef(rate[n]);csum+=coef[n]});
+  list.forEach(n=>{const e=xs.find(x=>x.n===n);if(e){const r=parseFloat(e.rate);rate[n]=isNaN(r)?null:r;const v=parseFloat(digits(e.pw));pw[n]=v>0?v:null}else{const cn2=jdCols(n,cols);rate[n]=cn2.length?cn2.filter(([d,s])=>att[d][s][n]==='ok').length/cn2.length*100:null;const v=+((prof[n]||{}).pw);pw[n]=v>0?v:null}coef[n]=rateCoef(rate[n]);csum+=coef[n]});
   const poolB=total*pb/100,base=csum?poolB/csum:0,A=allocPw(dist.pw,pw,dist.pwmode);
   const lv={};list.forEach(n=>{const k=coef[n].toFixed(1);lv[k]=(lv[k]||0)+1});
   $('dAtSum').textContent='출석률 계수별 인원: '+Object.keys(lv).sort((x,y)=>y-x).map(k=>'×'+k+' '+lv[k]+'명').join(' / ');
   $('dPwSum').textContent='전투력 구간 지급 합계 '+(fmt(Math.floor(A.sum+1e-9))||'0')+' / 한도 '+(fmt(limit)||'0')+' '+u+(A.sum>limit+1e-9?' → 한도 초과':'');$('dPwSum').style.color=A.sum>limit+1e-9?'var(--no)':'';
   const wts=list.map(n=>{if(dist.cmode!=='weight')return 1;const e=dist.cw.find(x=>x.n===n);return e&&e.w!==''?Math.max(0,parseFloat(e.w)||0):1}),wsum=wts.reduce((a,b)=>a+b,0),cOut={};
   list.forEach((n,i)=>{cOut[n]=wsum?total*pc/100*wts[i]/wsum:0});
-  const rows=list.map(n=>{const a=A.out[n]||0,b=base*coef[n],c=cOut[n]||0;return{n,a,b,c,t:Math.floor(a+b+c+1e-9)}}).sort((x,y)=>y.t-x.t);
+  const rows=list.map(n=>{const a=A.out[n]||0,b=base*coef[n],c=cOut[n]||0,x=a+b+c;return{n,a,b,c,t:Math.floor(x+1e-9),fr:x-Math.floor(x+1e-9)}});
+  if(dist.rem==='frac'){const s0=rows.reduce((q,r)=>q+r.t,0),k=Math.min(Math.floor(rows.reduce((q,r)=>q+r.fr,0)+1e-9),Math.max(0,total-s0));rows.slice().sort((x,y)=>y.fr-x.fr).slice(0,k).forEach(r=>{if(r.fr>1e-9)r.t+=1})}
+  rows.sort((x,y)=>y.t-x.t);
   const cn=esc(dist.cname||'추가'),f0=x=>fmt(Math.floor(x+1e-9))||'0';
   let h=`<div class='hint'><b>전투력</b> `+A.info.map(x=>esc(x.t.n||(x.t.min+' 이상'))+' '+x.cnt+'명'+(x.cnt?' · 1인당 '+f0(x.per):' · 해당 인원 없음(미분배)')).join(' / ')+`</div>`;
   h+=`<div class='hint'><b>출석</b> 출석 몫 ${f0(poolB)} ${esc(u)} (${pb}%) · 계수 합 ${Math.round(csum*10)/10} · 계수 1.0 기준 1인당 ${f0(base)} ${esc(u)}</div>`;
+  {const mins=dist.pw.map(t=>parseFloat(t.min)),wn=[],mv=mins.filter(x=>!isNaN(x));
+    if(mins.some(isNaN))wn.push('기준값(이상 전투력)이 비어 있는 구간은 사용되지 않아요');
+    const dups=[...new Set(mv.filter((m,i)=>mv.indexOf(m)!==i))];if(dups.length)wn.push('같은 기준값이 중복돼요: '+dups.map(x=>fmt(x)||x).join(', ')+' (먼저 입력한 구간만 적용돼요)');
+    const outs=list.filter(n=>pw[n]!=null&&!tierOf(pw[n],dist.pw));if(outs.length)wn.push('어느 구간에도 속하지 않아 전투력 몫이 없는 인원 '+outs.length+'명 — 가장 낮은 구간 기준값이 최소 전투력보다 높아요 ('+outs.slice(0,5).map(esc).join(', ')+(outs.length>5?' 외':'')+')');
+    if(dist.pw.some(t=>t.amt===''||t.amt==null))wn.push('금액이 비어 있는 구간이 있어요 (0으로 계산돼요)');
+    wn.forEach(w=>{h+=`<div class='hint' style='color:var(--no)'>⚠ ${w}</div>`})}
   const noPw=list.filter(n=>pw[n]==null).length;
   if(noPw)h+=`<div class='hint'>전투력 미입력 ${noPw}명은 전투력 몫에서 제외됩니다.</div>`;
   if(!cols.length)h+=`<div class='hint'>선택한 기간에 출석 기록이 없어 출석 몫이 분배되지 않아요.</div>`;
@@ -1269,7 +1322,7 @@ function calcDist(){migDist();renderDx();
     lastDist.push([r.n,v||'',t==null?'':Math.round(t)+'%',t==null?'':coef[r.n].toFixed(1),Math.floor(r.a+1e-9),Math.floor(r.b+1e-9),Math.floor(r.c+1e-9),r.t])});
   const sT=rows.reduce((a,r)=>a+r.t,0);
   h+=`<tr><th>합계</th><th></th><th></th><th></th><th>${f0(rows.reduce((a,r)=>a+r.a,0))}</th><th>${f0(rows.reduce((a,r)=>a+r.b,0))}</th><th>${f0(rows.reduce((a,r)=>a+r.c,0))}</th><th>${fmt(sT)||'0'}</th>${isAdmin?'<th></th>':''}</tr></table></div>`;
-  h+=sT>total?`<div class='hint' style='color:var(--no)'>⚠ 지급 합계 ${fmt(sT)} ${esc(u)}가 총 ${fmt(total)} ${esc(u)}를 초과해요. 전투력 구간 금액을 줄여 주세요.</div>`:`<div class='hint'>총 ${fmt(total)} ${esc(u)} 중 지급 ${fmt(sT)||'0'} ${esc(u)} · 미분배(소수점 절사·해당 인원 없는 구간) ${fmt(total-sT)||'0'} ${esc(u)}</div>`;
+  h+=sT>total?`<div class='hint' style='color:var(--no)'>⚠ 지급 합계 ${fmt(sT)} ${esc(u)}가 총 ${fmt(total)} ${esc(u)}를 초과해요. 전투력 구간 금액을 줄여 주세요.</div>`:`<div class='hint'>총 ${fmt(total)} ${esc(u)} 중 지급 ${fmt(sT)||'0'} ${esc(u)} · 미분배(해당 인원 없는 구간 등) ${fmt(total-sT)||'0'} ${esc(u)} · ${dist.rem==='frac'?'소수점 자투리는 큰 순서대로 나눔':'소수점 자투리는 버림'} · 검증: 지급 ${fmt(sT)||'0'} + 미분배 ${fmt(total-sT)||'0'} = ${fmt(total)} ${esc(u)}</div>`;
   R.innerHTML=h;
   R.querySelectorAll('[data-del]').forEach(bt=>bt.onclick=()=>{if(!isAdmin)return;const n=rows[+bt.dataset.del].n,xi=xs.findIndex(x=>x.n===n);if(xi>=0)xs.splice(xi,1);else ex.push(n);saveDist();calcDist()})}
 const bd=(id,k)=>{$(id).oninput=()=>{dist[k]=$(id).value;saveDist();calcDist()}};
@@ -1277,6 +1330,7 @@ const bd=(id,k)=>{$(id).oninput=()=>{dist[k]=$(id).value;saveDist();calcDist()}}
 $('dCname').oninput=()=>{dist.cname=$('dCname').value;$('dCLbl').textContent=dist.cname||'추가 항목';saveDist();calcDist()};
 $('dTotal').oninput=()=>{dist.total=digits($('dTotal').value);saveDist();calcDist()};$('dTotal').onblur=()=>{$('dTotal').value=fmt(dist.total)};
 $('dCmode').onchange=()=>{dist.cmode=$('dCmode').value;saveDist();buildDistForm()};
+$('dRem').onchange=()=>{dist.rem=$('dRem').value;saveDist();calcDist()};
 $('dPwMode').onchange=()=>{dist.pwmode=$('dPwMode').value;saveDist();buildDistForm()};
 $('dxAdd').onclick=()=>{if(!isAdmin)return;const M=t=>{$('dxMsg').textContent=t||''};const n=$('dxName').value.trim().replace(/[\/.]/g,'').slice(0,20);if(!n)return;
   if(roster.includes(n)){if(dist.ex.includes(n))dist.ex=dist.ex.filter(x=>x!==n);else{M('이미 분배 대상이에요');return}}
@@ -1324,7 +1378,9 @@ function bidRange(){
 function attCols(f,t){if(f===undefined)[f,t]=bidRange();const c=[];Object.keys(att).sort().forEach(d=>{if((f&&d<f)||(t&&d>t))return;sessionsFor(d).forEach(s=>{if(att[d]&&att[d][s]&&Object.keys(att[d][s]).length)c.push([d,s])})});return c}
 const bidPtOf=(d,s)=>{const o=(bidCfg.ps||{})[d+'|'+s];return(o===undefined||o===null||o==='')?(Number(bidCfg.pa)||0):(Number(o)||0)};
 function bidCfgMig(v){if(v&&v.ver!==3){if(v.ver!==2){v.pa=5;v.pd=10;delete v.pu}v.mode='base';v.ver=3}return v}
-function rateMap(){const c=attCols(),m={};m.__t=c.length;m.__c=c;roster.forEach(n=>{let a=0,pt=0;c.forEach(([d,s])=>{if(att[d][s][n]==='ok'){a++;pt+=bidPtOf(d,s)}});m[n]={a,pt,t:c.length,p:c.length?a/c.length*100:0}});return m}
+// 합류일(캐릭터 정보)이 있는 사람은 그 날짜 이후의 출석 항목만으로 참석률을 계산해요 (중도 합류 인원 보호)
+function jdCols(n,cols){const jd=(prof[n]||{}).jd;return jd?cols.filter(c=>c[0]>=jd):cols}
+function rateMap(){const c=attCols(),m={};m.__t=c.length;m.__c=c;roster.forEach(n=>{const cn=jdCols(n,c);let a=0,pt=0;c.forEach(([d,s])=>{if(att[d][s][n]==='ok')pt+=bidPtOf(d,s)});cn.forEach(([d,s])=>{if(att[d][s][n]==='ok')a++});m[n]={a,pt,t:cn.length,p:cn.length?a/cn.length*100:0}});return m}
 function bidState(it){return it.st==='paid'?'paid':(it.st==='closed'||(it.dl&&Date.now()>=it.dl))?'wait':'open'}
 function bidParts(R){if(R.__p)return R.__p;const cv=convMap(),m={};roster.forEach(n=>{const ap=(R[n]&&R[n].pt)||0,pp=(cv[n]&&cv[n].val)||0;m[n]={ap,pp,b:ap+pp}});return R.__p=m}
 // 확정(마감/지급) 아이템의 낙찰 차감만 반영한 사용 가능 점수 (순위 계산 시 낙찰 가능 여부 판단용)
@@ -1364,8 +1420,8 @@ function renderBid(force){
 // 전투력 환산 점수: 캐릭터 정보에서 결정 (직접 지정 값이 있으면 그 값, 없으면 전투력 × 참석률 ÷ 나눔값)
 function convMap(){
   const c=attCols(bidCfg.rf||'',bidCfg.rt||''),pd=Number(bidCfg.pd)||0,m={};
-  roster.forEach(n=>{const p=prof[n]||{},pw=+p.pw||0;let a=0;c.forEach(([d,sn])=>{if(att[d][sn][n]==='ok')a++});
-    const rate=c.length?a/c.length*100:0,auto=pd>0?Math.floor(pw*rate/100/pd+1e-9):0,has=p.cs!==undefined&&p.cs!==null&&String(p.cs)!=='';
+  roster.forEach(n=>{const p=prof[n]||{},pw=+p.pw||0;const cn=jdCols(n,c);let a=0;cn.forEach(([d,sn])=>{if(att[d][sn][n]==='ok')a++});
+    const rate=cn.length?a/cn.length*100:0,auto=pd>0?Math.floor(pw*rate/100/pd+1e-9):0,has=p.cs!==undefined&&p.cs!==null&&String(p.cs)!=='';
     m[n]={pw,rate,auto,cs:has?+p.cs:null,val:has?+p.cs:auto,cnt:c.length}});
   return m}
 // 입찰 포인트 = ① 출석 점수(출석체크 시트에서 정한 항목별 점수를 입찰 기간만큼 합산) + ② 전투력 환산 점수(캐릭터 정보) + 조정
@@ -1586,8 +1642,10 @@ $('iQ').oninput=e=>{infoQ=e.target.value;renderInfo(true)};
 $('pgInfo').addEventListener('focusout',()=>setTimeout(()=>{if(!$('pgInfo').contains(document.activeElement))renderInfo(true)},50));
 $('infoCopy').onclick=()=>{const t=['아이디\t레벨\t전투력\t클래스'].concat(roster.map(n=>{const p=prof[n]||{};return [n,p.lv||'',p.pw||'',p.cls||''].join('\t')})).join('\n');
   try{navigator.clipboard.writeText(t)}catch(e){}$('infoCopy').textContent='복사됨!';setTimeout(()=>{$('infoCopy').textContent='📋 복사'},1200)};
-function applyAdmin(){try{renderBid(true)}catch(e){}if(typeof lockDist==='function')lockDist();['allNo','editBtn','aliasModeBtn','delDay','csvBtn'].forEach(i=>{$(i).hidden=!isAdmin});if(!isAdmin&&editing){editing=false;$('addBar').style.display='none'}if(!isAdmin&&aliasMode){aliasMode=false;aliasDraft=null}document.body.classList.toggle('ro',!isAdmin);$('sessBar').hidden=!isAdmin;if(!isAdmin)$('sessBox').hidden=true;$('qGo').hidden=!isAdmin;try{render();if(!$('pgInfo').hidden)renderInfo(true)}catch(e){}}
-$('delDay').onclick=async()=>{const d=$('date').value;if(!confirm(d+' 전체 기록을 삭제할까요? 모든 사람에게서 사라집니다.'))return;delete att[d];delete remote.att[d];existing.delete(d);if(db){try{await db.doc('att/'+d).delete()}catch(e){setSync('⚠ 삭제 실패 (권한 확인)','err')}}render()};
+function applyAdmin(){try{renderBid(true)}catch(e){}try{$('dangerBar').hidden=!isAdmin}catch(e){}if(typeof lockDist==='function')lockDist();['allNo','editBtn','aliasModeBtn','delDay','csvBtn'].forEach(i=>{$(i).hidden=!isAdmin});if(!isAdmin&&editing){editing=false;$('addBar').style.display='none'}if(!isAdmin&&aliasMode){aliasMode=false;aliasDraft=null}document.body.classList.toggle('ro',!isAdmin);$('sessBar').hidden=!isAdmin;if(!isAdmin)$('sessBox').hidden=true;$('qGo').hidden=!isAdmin;try{render();if(!$('pgInfo').hidden)renderInfo(true)}catch(e){}}
+$('delDay').onclick=async()=>{const d=$('date').value,day=att[d]||{},ss=Object.keys(day).filter(x=>Object.values(day[x]||{}).some(v=>v==='ok')),cnt=ss.reduce((a,x)=>a+Object.values(day[x]).filter(v=>v==='ok').length,0);
+  if(!confirm('⚠ 날짜 전체 삭제\n\n날짜: '+d+'\n출석 항목: '+(ss.length?ss.join(', '):'(기록 없음)')+'\n출석 기록 합계: '+cnt+'건\n\n이 날짜의 모든 항목이 모든 사람에게서 사라져요. 삭제할까요?'))return;
+  const bakDay=clone(att[d]||{});if(cnt)toastUndo(d+' 전체 기록('+cnt+'건) 삭제됨',()=>{att[d]=bakDay;save();render()});delete att[d];delete remote.att[d];existing.delete(d);if(db){try{await db.doc('att/'+d).delete()}catch(e){setSync('⚠ 삭제 실패 (권한 확인)','err')}}render()};
 $('csvBtn').onclick=async()=>{const cols=[];Object.keys(att).sort().forEach(d=>sessionsFor(d).forEach(s=>{if(att[d]&&att[d][s]&&Object.keys(att[d][s]).length)cols.push([d,s])}));
   if(!cols.length){alert('저장할 기록이 없습니다.');return}
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
